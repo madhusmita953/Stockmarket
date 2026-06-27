@@ -6,6 +6,8 @@ spring:
 
 server:
   port: 8082
+  servlet:
+    context-path: /
 
 stock-market:
   app:
@@ -22,6 +24,11 @@ broker:
 logging:
   level:
     root: INFO
-    com.broker: DEBUG
+    com.broker: INFO
   file:
     name: logs/broker.log
+    max-size: 10MB
+    max-history: 10
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

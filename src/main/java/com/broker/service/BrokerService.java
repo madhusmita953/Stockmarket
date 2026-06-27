@@ -23,6 +23,7 @@ public class BrokerService {
     
     private String authorizationToken;
     private PricesResponse lastPricesData;
+    private boolean brokerInitialized = false;
 
     public BrokerService(StockMarketClientService stockMarketClientService, ObjectMapper objectMapper) {
         this.stockMarketClientService = stockMarketClientService;
@@ -30,19 +31,28 @@ public class BrokerService {
     }
 
     public void initializeBroker() {
+        if (brokerInitialized) {
+            log.info("Broker already initialized");
+            return;
+        }
+        
         try {
             log.info("Initializing broker registration...");
+            log.info("Reply URL: {}", replyUrl);
+            log.info("Token URL: {}", tokenUrl);
             
             BrokerRegistrationResponse response = stockMarketClientService.registerBroker(replyUrl, tokenUrl);
             
             if (response != null && response.getAuthorizationToken() != null) {
                 this.authorizationToken = response.getAuthorizationToken();
+                this.brokerInitialized = true;
                 log.info("Broker initialized successfully with token: {}", this.authorizationToken);
             } else {
-                log.error("Failed to get authorization token from registration response");
+                log.error("Failed to get authorization token from registration response: {}", response);
             }
         } catch (Exception e) {
-            log.error("Error initializing broker", e);
+            log.error("Error initializing broker: {}", e.getMessage(), e);
+            // Continue without throwing exception to allow app to start
         }
     }
 
@@ -72,7 +82,7 @@ public class BrokerService {
                 log.warn("No prices data received from market app");
             }
         } catch (Exception e) {
-            log.error("Error fetching and logging prices", e);
+            log.error("Error fetching and logging prices: {}", e.getMessage(), e);
         }
     }
 
@@ -82,6 +92,11 @@ public class BrokerService {
 
     public void setAuthorizationToken(String token) {
         this.authorizationToken = token;
+        this.brokerInitialized = true;
         log.info("Authorization token updated: {}", token);
+    }
+
+    public boolean isBrokerInitialized() {
+        return brokerInitialized;
     }
 }

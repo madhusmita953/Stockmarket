@@ -18,8 +18,32 @@ public class ApplicationEventListener {
 
     @EventListener(ApplicationReadyEvent.class)
     public void onApplicationReady() {
-        log.info("Application started. Initializing broker...");
-        brokerService.initializeBroker();
-        log.info("First price fetch will happen in 30 seconds");
+        log.info("==========================================");
+        log.info("Application started successfully!");
+        log.info("Broker app is running on port 8082");
+        log.info("==========================================");
+        
+        try {
+            log.info("Initializing broker registration with stock market app...");
+            brokerService.initializeBroker();
+            
+            if (brokerService.isBrokerInitialized()) {
+                log.info("✓ Broker initialization SUCCESSFUL");
+                log.info("✓ Stock prices will be fetched every 30 seconds");
+            } else {
+                log.warn("⚠ Broker initialization pending - token not received yet");
+                log.warn("Ensure stock market app is running on port 8081");
+            }
+        } catch (Exception e) {
+            log.error("✗ Error during broker initialization: {}", e.getMessage());
+            log.info("You can manually initialize the broker by calling: POST http://localhost:8082/api/v1/broker/init");
+        }
+        
+        log.info("==========================================");
+        log.info("Available endpoints:");
+        log.info("  GET  http://localhost:8082/api/v1/broker/prices");
+        log.info("  POST http://localhost:8082/api/v1/broker/init");
+        log.info("  POST http://localhost:8082/api/v1/broker/token");
+        log.info("==========================================");
     }
 }

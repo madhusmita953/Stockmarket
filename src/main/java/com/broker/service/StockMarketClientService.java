@@ -11,6 +11,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 @Slf4j
@@ -38,14 +39,19 @@ public class StockMarketClientService {
         try {
             String registrationUrl = stockMarketUrl + registerEndpoint;
             
+            log.info("Attempting to register broker at URL: {}", registrationUrl);
+            
             BrokerRegistrationRequest request = BrokerRegistrationRequest.builder()
                     .replyUrl(replyUrl)
                     .tokenUrl(tokenUrl)
                     .brokerId("BROKER-" + System.currentTimeMillis())
                     .build();
 
+            log.debug("Registration request: {}", request);
+
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.add("Accept", MediaType.APPLICATION_JSON_VALUE);
 
             HttpEntity<BrokerRegistrationRequest> entity = new HttpEntity<>(request, headers);
 
@@ -58,6 +64,9 @@ public class StockMarketClientService {
             log.info("Broker registration successful: {}", response.getBody());
             return response.getBody();
 
+        } catch (RestClientException e) {
+            log.error("Error registering broker - HTTP Error: {}", e.getMessage(), e);
+            throw new RuntimeException("Failed to register broker: " + e.getMessage(), e);
         } catch (Exception e) {
             log.error("Error registering broker", e);
             throw new RuntimeException("Failed to register broker", e);
@@ -68,9 +77,12 @@ public class StockMarketClientService {
         try {
             String pricesUrl = stockMarketUrl + pricesEndpoint;
             
+            log.info("Fetching prices from URL: {}", pricesUrl);
+            
             HttpHeaders headers = new HttpHeaders();
             headers.set("Authorization", "Bearer " + authToken);
             headers.setContentType(MediaType.APPLICATION_XML);
+            headers.add("Accept", MediaType.APPLICATION_XML_VALUE);
 
             HttpEntity<String> entity = new HttpEntity<>(headers);
 
@@ -89,6 +101,9 @@ public class StockMarketClientService {
 
             return pricesResponse;
 
+        } catch (RestClientException e) {
+            log.error("Error fetching prices - HTTP Error: {}", e.getMessage(), e);
+            throw new RuntimeException("Failed to fetch prices: " + e.getMessage(), e);
         } catch (Exception e) {
             log.error("Error fetching prices", e);
             throw new RuntimeException("Failed to fetch prices", e);
