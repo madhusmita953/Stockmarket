@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: stock-market-broker
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: 8082
+
+stock-market:
+  app:
+    url: http://localhost:8081
+    broker-register-endpoint: /api/v1/broker/register
+    prices-endpoint: /api/v1/prices
+    reply-url: http://localhost:8082/api/v1/broker/reply
+    token-url: http://localhost:8082/api/v1/broker/token
+
+broker:
+  schedule:
+    interval-seconds: 30
+
+logging:
+  level:
+    root: INFO
+    com.broker: DEBUG
+  file:
+    name: logs/broker.log
